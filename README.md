@@ -52,6 +52,10 @@ Data processing is streamlined for instant conversions that are fully **renderin
 - [x] Release shape-conditioned texture generation inference code
 - [x] Release training code
 
+## 🍎 Apple Silicon / MLX Status
+
+For local-first Apple Silicon progress, current conversion workflow, and known MLX limitations, see [README_mlx.md](README_mlx.md).
+
 
 ## 🛠️ Installation
 

@@ -21,6 +21,12 @@ git clone -b main https://github.com/microsoft/TRELLIS.2.git --recursive
 pip install TRELLIS.2/o_voxel --no-build-isolation
 ```
 
+Optional CUDA extras:
+
+```bash
+pip install 'TRELLIS.2/o_voxel[cuda]' --no-build-isolation
+```
+
 ## Quick Start
 
 > See also the [examples](examples) directory for more detailed usage.
@@ -122,6 +128,7 @@ mesh = o_voxel.postprocess.to_glb(
     aabb=[[-0.5,-0.5,-0.5],[0.5,0.5,0.5]],
     decimation_target=100000,
     texture_size=2048,
+    backend='cpu', # or 'cuda' for the CUDA path
     verbose=True,
 )
 mesh.export("rec_helmet.glb")

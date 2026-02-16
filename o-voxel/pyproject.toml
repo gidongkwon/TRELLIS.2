@@ -29,6 +29,10 @@ dependencies = [
     "tqdm",
     "zstandard",
     "easydict",
+]
+
+[project.optional-dependencies]
+cuda = [
     "cumesh @ git+https://github.com/JeffreyXiang/CuMesh.git",
     "flex_gemm @ git+https://github.com/JeffreyXiang/FlexGEMM.git",
 ]

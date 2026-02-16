@@ -21,6 +21,7 @@ import o_voxel
 
 MAX_SEED = np.iinfo(np.int32).max
 TMP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tmp')
+GLB_EXPORT_BACKEND = 'cuda' if torch.cuda.is_available() else 'cpu'
 MODES = [
     {"name": "Normal", "icon": "assets/app/normal.png", "render_key": "normal"},
     {"name": "Clay render", "icon": "assets/app/clay.png", "render_key": "clay"},
@@ -401,7 +402,8 @@ def image_to_3d(
     mesh.simplify(16777216) # nvdiffrast limit
     images = render_utils.render_snapshot(mesh, resolution=1024, r=2, fov=36, nviews=STEPS, envmap=envmap)
     state = pack_state(latents)
-    torch.cuda.empty_cache()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
     
     # --- HTML Construction ---
     # The Stack of 48 Images
@@ -504,13 +506,15 @@ def extract_glb(
         remesh_band=1,
         remesh_project=0,
         use_tqdm=True,
+        backend=GLB_EXPORT_BACKEND,
     )
     now = datetime.now()
     timestamp = now.strftime("%Y-%m-%dT%H%M%S") + f".{now.microsecond // 1000:03d}"
     os.makedirs(user_dir, exist_ok=True)
     glb_path = os.path.join(user_dir, f'sample_{timestamp}.glb')
     glb.export(glb_path, extension_webp=True)
-    torch.cuda.empty_cache()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
     return glb_path, glb_path
 
 
@@ -623,6 +627,12 @@ if __name__ == "__main__":
     for i in range(len(MODES)):
         icon = Image.open(MODES[i]['icon'])
         MODES[i]['icon_base64'] = image_to_base64(icon)
+
+    if not torch.cuda.is_available():
+        raise RuntimeError(
+            "app.py requires CUDA for TRELLIS.2 inference. "
+            "Use mlx_trellis tools and o_voxel backend='cpu' for compatibility workflows."
+        )
 
     pipeline = Trellis2ImageTo3DPipeline.from_pretrained('microsoft/TRELLIS.2-4B')
     pipeline.cuda()
